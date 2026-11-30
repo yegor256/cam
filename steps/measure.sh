@@ -5,6 +5,8 @@ set -e -o pipefail
 
 start=$(date +%s%N)
 
+"$(dirname "$0")/pmd.sh"
+
 echo "Searching for all .java files in ${TARGET}/github (may take some time, stay calm...)"
 
 javas=$(find "${TARGET}/github" -name '*.java' -type f -print)
