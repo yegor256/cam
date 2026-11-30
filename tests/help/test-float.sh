@@ -42,3 +42,9 @@ echo "👍🏻 Printed decimal number with 3 digits"
 
 test "$(echo '0.00023' | "${LOCAL}/help/float.sh")" = '0.000'
 echo "👍🏻 Printed decimal number with 3 digits"
+
+test "$(echo '7.648300547618319e-05' | "${LOCAL}/help/float.sh")" = '0.000'
+echo "👍🏻 Accepted small number in scientific notation"
+
+test "$(echo '1.5E+3' | "${LOCAL}/help/float.sh")" = '1500.000'
+echo "👍🏻 Accepted large number in scientific notation"

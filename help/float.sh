@@ -22,6 +22,9 @@ if [ "${num}" == 'NaN' ]; then
     printf '%s' "${num}"
     exit
 fi
+if [[ "${num}" =~ ^-?[0-9]*\.?[0-9]+[eE][-+]?[0-9]+$ ]]; then
+    num=$(LC_NUMERIC=C printf '%.10f' "${num}")
+fi
 if ! is_float "$num"; then
     echo "0.000"
     exit 1
