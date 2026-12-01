@@ -48,3 +48,31 @@ stdout=$2
     grep "RFVH 0.33" "stdout"
 } > "${stdout}" 2>&1
 echo "👍🏻 Correctly calculated relative file volatility by hits"
+
+{
+    repo=${TARGET}/github/foo/bar
+    rm -rf "${repo}" "${TARGET}/temp/rfvh"
+    mkdir -p "${repo}/src"
+    cd "${repo}"
+    git init --quiet .
+    git config user.email 'foo@example.com'
+    git config user.name 'Foo'
+    git config commit.gpgsign false
+    for i in 1 2 3; do
+        printf "class Foo%s {\n}\n" "${i}" > "src/Foo${i}.java"
+        git add .
+        git commit --no-verify --quiet -m "commit ${i}"
+    done
+    printf "class Foo1 {\n  int x;\n}\n" > "src/Foo1.java"
+    git commit --no-verify --quiet -am "change"
+    "${LOCAL}/metrics/rfvh.sh" "${repo}/src/Foo1.java" "${TARGET}/memo.txt"
+    test -s "${TARGET}/temp/rfvh/foo/bar/src/Foo2.java.txt"
+    "${LOCAL}/metrics/rfvh.sh" "${repo}/src/Foo1.java" "${TARGET}/memo-again.txt"
+    direct=${TARGET}/direct.txt
+    env TARGET= "${LOCAL}/metrics/rfvh.sh" "${repo}/src/Foo1.java" "${direct}"
+    cat "${direct}"
+    grep "^RFVH " "${direct}"
+    diff "${TARGET}/memo.txt" "${direct}"
+    diff "${TARGET}/memo-again.txt" "${direct}"
+} > "${stdout}" 2>&1
+echo "👍🏻 RFVH is the same with and without the memo in \${TARGET}/temp/rfvh"
