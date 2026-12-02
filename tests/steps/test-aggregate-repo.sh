@@ -36,3 +36,47 @@ echo "👍🏻 A repo aggregated correctly"
     echo "${msg}" | grep "Not all 2 metrics aggregated"
 } > "${stdout}" 2>&1
 echo "👍🏻 A partially aggregated repo processed correctly"
+
+{
+    repo="big/one"
+    dir="${TARGET}/measurements/${repo}/src"
+    mkdir -p "${dir}"
+    for i in $(seq 1 300); do
+        touch "${dir}/F${i}.java.m"
+        for a in $(seq 1 30); do
+            echo "${i}.${a}" > "${dir}/F${i}.java.m.M${a}"
+        done
+    done
+    timeout 30 "${LOCAL}/steps/aggregate-repo.sh" "${repo}" 1 1 "$(seq -f 'M%g' 1 30 | xargs)"
+    test "$(wc -l < "${TARGET}/data/${repo}/all.csv")" = 301
+} > "${stdout}" 2>&1
+echo "👍🏻 A big repo aggregated quickly"
+
+{
+    repo="odd/values"
+    dir="${TARGET}/measurements/${repo}"
+    mkdir -p "${dir}"
+    touch "${dir}/Foo.java.m"
+    echo "NaN" > "${dir}/Foo.java.m.a"
+    echo "7.648300547618319e-05" > "${dir}/Foo.java.m.b"
+    echo "-1.2345" > "${dir}/Foo.java.m.c"
+    echo "" > "${dir}/Foo.java.m.d"
+    msg=$("${LOCAL}/steps/aggregate-repo.sh" "${repo}" 1 1 'a b c d e')
+    echo "${msg}" | grep "files=1, sum=-1.234)"
+    grep "^/Foo.java,NaN,0.000,-1.234,0.000,-$" "${TARGET}/data/${repo}/all.csv"
+    grep "^/Foo.java,7.648300547618319e-05$" "${TARGET}/data/${repo}/b.csv"
+} > "${stdout}" 2>&1
+echo "👍🏻 Odd values aggregated correctly"
+
+{
+    repo="broken/value"
+    dir="${TARGET}/measurements/${repo}"
+    mkdir -p "${dir}"
+    touch "${dir}/Foo.java.m"
+    echo "oops" > "${dir}/Foo.java.m.a"
+    if "${LOCAL}/steps/aggregate-repo.sh" "${repo}" 1 1 'a'; then
+        echo "A broken value didn't stop the aggregation"
+        exit 1
+    fi
+} > "${stdout}" 2>&1
+echo "👍🏻 A broken value stopped the aggregation"
