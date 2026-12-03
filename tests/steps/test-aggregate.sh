@@ -46,3 +46,29 @@ echo "👍🏻 A repo aggregated correctly"
     grep ",42" < "${TARGET}/data/LCOM5.csv"
 } > "${stdout}" 2>&1
 echo "👍🏻 A pair of repos aggregated correctly"
+
+{
+    rm -rf "${TARGET}/data"
+    rm -rf "${TARGET}/measurements"
+    dir="${TARGET}/measurements/dog/cat/src"
+    mkdir -p "${dir}"
+    touch "${dir}/Dog.java.m"
+    echo "13" > "${dir}/Dog.java.m.ccm"
+    echo "512" > "${dir}/Dog.java.m.loc"
+    "${LOCAL}/steps/aggregate.sh"
+    test "$(head -1 "${TARGET}/data/all.csv")" = "repository,file,ccm,loc"
+} > "${stdout}" 2>&1
+echo "👍🏻 A header of the joined CSV lists all metrics"
+
+{
+    rm -rf "${TARGET}/data"
+    rm -rf "${TARGET}/measurements"
+    dir="${TARGET}/measurements/cow/pig/src"
+    mkdir -p "${dir}"
+    touch "${dir}/Cow.java.m"
+    echo "88" > "${dir}/Cow.java.m.loc"
+    "${LOCAL}/steps/aggregate.sh"
+    "${LOCAL}/steps/aggregate.sh"
+    test "$(grep -c '^repository,file' "${TARGET}/data/all.csv")" = 1
+} > "${stdout}" 2>&1
+echo "👍🏻 A second aggregation dont duplicate the joined CSV"
