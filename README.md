@@ -4,7 +4,6 @@
 [![make](https://github.com/yegor256/cam/actions/workflows/make.yml/badge.svg?branch=master)](https://github.com/yegor256/cam/actions/workflows/make.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/yegor256/cam/blob/master/LICENSE.txt)
 [![Docker Cloud Automated build](https://img.shields.io/docker/cloud/automated/yegor256/cam)](https://hub.docker.com/r/yegor256/cam)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=yegor256_cam2&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=yegor256_cam2)
 
 This is a dataset of open source Java classes and some metrics on them.
 Every now and then I make a new version of it using the scripts
@@ -16,10 +15,10 @@ This is a more formal explanation of this project:
 [in PDF](https://arxiv.org/abs/2403.08488).
 
 The latest ZIP archive with the dataset is here:
-[cam-2024-03-02.zip](http://cam.yegor256.com/cam-2024-03-02.zip)
-(2.22Gb).
-There are **48 metrics** calculated for **532,394 Java classes** from
-**1000 GitHub repositories**, including:
+[cam-2026-12-03.zip](http://cam.yegor256.com/cam-2026-12-03.zip)
+(1.08Gb).
+There are **68 metrics** calculated for **297,035 Java classes** from
+**918 GitHub repositories**, including:
 lines of code (reported by [cloc](https://github.com/AlDanial/cloc));
 [NCSS](https://stackoverflow.com/questions/5486983/what-does-ncss-stand-for);
 [cyclomatic](https://en.wikipedia.org/wiki/Cyclomatic_complexity) and
@@ -30,11 +29,13 @@ volume, effort, and difficulty;
 [maintainability index](https://ieeexplore.ieee.org/abstract/document/303623);
 number of attributes, constructors, methods;
 number of Git authors;
-and others ([see PDF](http://cam.yegor256.com/cam-2024-03-02.pdf)).
+and others ([see PDF](http://cam.yegor256.com/cam-2026-12-03.pdf)).
 
 Previous archives (took me a few days to build each of them,
 using a pretty big machine):
 
+* [cam-2026-12-03.zip](http://cam.yegor256.com/cam-2026-12-03.zip)
+  (1.08Gb): 918 repos, 68 metrics, 297K classes
 * [cam-2024-03-02.zip](http://cam.yegor256.com/cam-2024-03-02.zip)
   (2.22Gb): 1000 repos, 48 metrics, 532K classes
 * [cam-2023-10-22.zip](http://cam.yegor256.com/cam-2023-10-22.zip)
