@@ -10,7 +10,7 @@ stdout=$2
     echo -e "name\n${repo}" > "${TARGET}/repositories.csv"
     rm -rf "${TARGET}/github"
     mkdir -p "${TARGET}/github/${repo}"
-    cp -r "${LOCAL}/fixtures/jaxec"/* "${TARGET}/github/${repo}"
+    cp -R "${LOCAL}/fixtures/jaxec"/* "${TARGET}/github/${repo}"
     msg=$("${LOCAL}/steps/jpeek.sh")
     echo "${msg}"
     echo "${msg}" | grep "Analyzed ${repo} through jPeek"

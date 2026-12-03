@@ -67,7 +67,7 @@ sed --version
 realpath --version
 
 # If fails on macOS, see this: https://stackoverflow.com/questions/16658333
-echo 'hello' | grep -q --perl-regexp 'e'
+grep -q --perl-regexp 'e' <<< 'hello'
 
 bc -v
 
