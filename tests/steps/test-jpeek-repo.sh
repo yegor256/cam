@@ -18,7 +18,7 @@ echo "👍🏻 jPeek dependencies are installed"
     echo -e "name\n${repo}" > "${TARGET}/repositories.csv"
     rm -rf "${TARGET}/github"
     mkdir -p "${TARGET}/github/${repo}"
-    cp -r "${LOCAL}/fixtures/jaxec"/* "${TARGET}/github/${repo}"
+    cp -R "${LOCAL}/fixtures/jaxec"/* "${TARGET}/github/${repo}"
     msg=$("${LOCAL}/steps/jpeek-repo.sh" "${repo}" 1 1)
     test "$(echo "${msg}" | grep -c "0 classes, sum is 0")" = 0
     echo "${msg}" | grep "Analyzed ${repo} through jPeek"

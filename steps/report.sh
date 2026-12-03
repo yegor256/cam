@@ -98,10 +98,10 @@ tmp=${t}/temp/pdf-report
 if [ -e "${tmp}" ]; then
     echo "Temporary directory for PDF report building already exists: '${tmp}'"
     latexmk -cd -C "${tmp}/report.tex"
-    cp -r "${LOCAL}"/tex/ "${tmp}"
+    cp -R "${LOCAL}"/tex/ "${tmp}"
 else
     mkdir -p "$(dirname "${tmp}")"
-    cp -r "${LOCAL}/tex" "${tmp}"
+    cp -R "${LOCAL}/tex" "${tmp}"
     echo "Temporary directory for PDF report created: '${tmp}'"
 fi
 
