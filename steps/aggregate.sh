@@ -28,10 +28,10 @@ done < "${repos}"
 wait
 
 mkdir -p "${TARGET}/data"
-rm -rf "${TARGET}/data/*.csv"
+rm -f "${TARGET}/data/"*.csv
 all=${TARGET}/data/all.csv
 printf "repository,file" >> "${all}"
-echo -n "${metrics}" | while IFS= read -r a; do
+for a in ${metrics}; do
     printf ',%s' "${a}" >> "${all}"
 done
 printf "\n" >> "${all}"
