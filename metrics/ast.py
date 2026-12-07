@@ -595,6 +595,19 @@ def deprecated_methods(tlist: list[tuple[Any, javalang.tree.ClassDeclaration]]) 
     return count
 
 
+def try_catches(tlist: list[tuple[Any, javalang.tree.ClassDeclaration]]) -> int:
+    """Count the number of try statements with at least one catch clause.
+    :rtype: int
+    """
+    declaration = tlist[0][1].filter(javalang.tree.TryStatement)
+    count = 0
+    for path, node in declaration:
+        del path
+        if node.catches:
+            count += 1
+    return count
+
+
 class _LcomFields:
     """Collect direct instance-field uses without crossing a class boundary."""
 
@@ -833,6 +846,9 @@ if __name__ == '__main__':
                              with Javadoc to total methods\n')
                 metric.write(f'Deprecated {deprecated_methods(tree_class)} '
                              f'Number of methods annotated with @Deprecated\n')
+                metric.write(f'NoTC {try_catches(tree_class)} '
+                             f'Number of try/catch blocks, which are \\texttt{{try}} statements '
+                             f'with at least one \\texttt{{catch}} clause\n')
         except FileNotFoundError as exception:
             message = f"{type(exception).__name__} {str(exception)}: {java}"
             sys.exit(message)

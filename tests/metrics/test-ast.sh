@@ -141,6 +141,27 @@ echo "👍🏻 Correctly calculated AML for empty class"
 echo "👍🏻 Correctly calculated Getter & Setter complexity"
 
 {
+    java="${temp}/Guarded.java"
+    echo "class Guarded {
+        void a() {
+            try { x(); } catch (IOException e) { }
+            try { x(); } catch (IOException e) { } catch (RuntimeException e) { }
+        }
+        void b() {
+            try {
+                try { x(); } catch (Exception e) { }
+            } finally { y(); }
+            try (InputStream s = open()) { x(); }
+            Runnable r = () -> { try { x(); } catch (Exception e) { } };
+        }
+    }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    cat "${temp}/stdout"
+    grep "NoTC 4 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Correctly counted try/catch blocks"
+
+{
     java="${temp}/FooTest.java"
     echo "class Foo {}" > "${java}"
     "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
