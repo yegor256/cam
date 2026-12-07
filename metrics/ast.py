@@ -599,13 +599,7 @@ def try_catches(tlist: list[tuple[Any, javalang.tree.ClassDeclaration]]) -> int:
     """Count the number of try statements with at least one catch clause.
     :rtype: int
     """
-    declaration = tlist[0][1].filter(javalang.tree.TryStatement)
-    count = 0
-    for path, node in declaration:
-        del path
-        if node.catches:
-            count += 1
-    return count
+    return sum(1 for _, node in tlist[0][1].filter(javalang.tree.TryStatement) if node.catches)
 
 
 class _LcomFields:
@@ -847,8 +841,8 @@ if __name__ == '__main__':
                 metric.write(f'Deprecated {deprecated_methods(tree_class)} '
                              f'Number of methods annotated with @Deprecated\n')
                 metric.write(f'NoTC {try_catches(tree_class)} '
-                             f'Number of try/catch blocks, which are \\texttt{{try}} statements '
-                             f'with at least one \\texttt{{catch}} clause\n')
+                             f'Number of Try/Catch blocks (NoTC), which is the number of \\texttt{{try}} statements '
+                             f'with at least one \\texttt{{catch}} clause, including nested classes and lambdas\n')
         except FileNotFoundError as exception:
             message = f"{type(exception).__name__} {str(exception)}: {java}"
             sys.exit(message)
