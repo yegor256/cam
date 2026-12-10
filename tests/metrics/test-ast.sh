@@ -54,6 +54,19 @@ stdout=$2
 echo "👍🏻 Correctly collected AST metrics"
 
 {
+    java="${temp}/Foo.java"
+    echo "class Foo {
+        int a, b;
+        static int c, d;
+    }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    cat "${temp}/stdout"
+    grep "NoOA 2 " "${temp}/stdout"
+    grep "NoSA 2 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Correctly counted grouped field declarators"
+
+{
     java="${temp}/Hello.java"
     echo "class Hello {
         String x() { return null; }
