@@ -50,6 +50,7 @@ stdout=$2
     grep "Setters 0 " "${temp}/stdout"
     grep "CC 3 " "${temp}/stdout"
     grep "JDC 0.0 " "${temp}/stdout"
+    grep "NoTC 0 " "${temp}/stdout"
 } > "${stdout}" 2>&1
 echo "👍🏻 Correctly collected AST metrics"
 
@@ -244,6 +245,54 @@ EOT
     grep "JDC 0.67 " "${temp}/stdout"
 } > "${stdout}" 2>&1
 echo "👍 Javadoc coverage was calculated correctly"
+
+{
+    java="${temp}/Guarded.java"
+    echo "class Guarded {
+        void a() {
+            try { x(); } catch (IOException e) { }
+            try { x(); } catch (IOException e) { } catch (RuntimeException e) { }
+        }
+        void b() {
+            try {
+                try { x(); } catch (Exception e) { }
+            } finally { y(); }
+            try (InputStream s = open()) { x(); }
+            Runnable r = () -> { try { x(); } catch (Exception e) { } };
+        }
+    }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    cat "${temp}/stdout"
+    grep "NoTC 4 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Correctly counted try/catch blocks"
+
+{
+    java="${temp}/MultiCatch.java"
+    echo "class MultiCatch { void f() { try { x(); } catch (IOException | RuntimeException e) { } } }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    grep "NoTC 1 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Multi-catch counts once for NoTC"
+
+{
+    java="${temp}/Resources.java"
+    echo "class Resources { void f() { try (InputStream s = open()) { x(); } catch (IOException e) { } } }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    grep "NoTC 1 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Try-with-resources with a catch counts for NoTC"
+
+{
+    java="${temp}/Outer.java"
+    echo "class Outer {
+        class Inner { void f() { try { x(); } catch (Exception e) { } } }
+        Object o = new Object() { void g() { try { x(); } catch (Exception e) { } } };
+    }" > "${java}"
+    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
+    grep "NoTC 2 " "${temp}/stdout"
+} > "${stdout}" 2>&1
+echo "👍🏻 Nested and anonymous classes count for NoTC"
 
 {
     python3 - "${temp}" "${LOCAL}" <<'PY'
