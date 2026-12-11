@@ -48,7 +48,7 @@ echo "👍🏻 A partially aggregated repo processed correctly"
         done
     done
     timeout 30 "${LOCAL}/steps/aggregate-repo.sh" "${repo}" 1 1 "$(seq -f 'M%g' 1 30 | xargs)"
-    test "$(wc -l < "${TARGET}/data/${repo}/all.csv")" = 301
+    test "$(wc -l < "${TARGET}/data/${repo}/all.csv")" -eq 301
 } > "${stdout}" 2>&1
 echo "👍🏻 A big repo aggregated quickly"
 
