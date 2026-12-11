@@ -59,10 +59,11 @@ echo "👍🏻 Correctly collected AST metrics"
         int a, b;
         static int c, d;
     }" > "${java}"
-    "${LOCAL}/metrics/ast.py" "${java}" "${temp}/stdout"
-    cat "${temp}/stdout"
-    grep "NoOA 2 " "${temp}/stdout"
-    grep "NoSA 2 " "${temp}/stdout"
+    grouped="${temp}/grouped.stdout"
+    "${LOCAL}/metrics/ast.py" "${java}" "${grouped}"
+    cat "${grouped}"
+    grep "NoOA 2 " "${grouped}"
+    grep "NoSA 2 " "${grouped}"
 } > "${stdout}" 2>&1
 echo "👍🏻 Correctly counted grouped field declarators"
 
