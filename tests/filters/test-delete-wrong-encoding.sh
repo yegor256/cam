@@ -48,12 +48,26 @@ echo "👍🏻 A Java file with a UTF-8 encoding was not deleted"
     echo "interface Foo {}" > "${bad_temp}"
     bad_java=${temp}/BatchBad.java
     iconv -f ASCII -t UTF-16 "${bad_temp}" > "${bad_java}"
-    python3 "${LOCAL}/filters/delete-wrong-encoding.py" "${list}" "${ok_java}" "${bad_java}"
+    python3 "${LOCAL}/filters/delete-wrong-encoding.py" -- "${list}" "${ok_java}" "${bad_java}"
     test -e "${ok_java}"
     test ! -e "${bad_java}"
     grep "${bad_java}" "${list}"
 } > "${stdout}" 2>&1
 echo "👍🏻 A batched invocation deletes only bad encodings"
+
+{
+    list=${temp}/batch-one.txt
+    : > "${list}"
+    one_temp=${temp}/BatchOne.java.temp
+    echo "interface Foo {}" > "${one_temp}"
+    one_java=${temp}/BatchOne.java
+    iconv -f ASCII -t UTF-16 "${one_temp}" > "${one_java}"
+    python3 "${LOCAL}/filters/delete-wrong-encoding.py" -- "${list}" "${one_java}"
+    test -e "${list}"
+    test ! -e "${one_java}"
+    grep "${one_java}" "${list}"
+} > "${stdout}" 2>&1
+echo "👍🏻 A one-file batch deletes a bad encoding"
 
 {
     if ! "${LOCAL}/filters/delete-wrong-encoding.py" > "${temp}/message"; then

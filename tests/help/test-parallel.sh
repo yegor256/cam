@@ -49,10 +49,29 @@ echo "👍🏻 Raised the inherited open-file soft limit"
     : > "${list}"
     ok_java=${TARGET}/batch-ok.java
     echo "class BatchOk {}" > "${ok_java}"
+    cp "${ok_java}" "${ok_java}.expected"
     printf '%s\n' "${ok_java}" > "${candidates}"
     "${LOCAL}/help/parallel.sh" --python-batch 500 \
         "${LOCAL}/filters/delete-wrong-encoding.py" "${list}" "${candidates}"
-    test -e "${ok_java}"
+    test -e "${list}"
     test ! -s "${list}"
+    cmp -s "${ok_java}" "${ok_java}.expected"
 } > "${stdout}" 2>&1
-echo "👍🏻 Python batch mode processes candidate files"
+echo "👍🏻 Python batch mode keeps a single valid file"
+
+{
+    candidates=${TARGET}/python-batch-one-bad.txt
+    list=${TARGET}/python-batch-one-bad-list.txt
+    : > "${list}"
+    bad_temp=${TARGET}/batch-one-bad.java.temp
+    echo "interface Foo {}" > "${bad_temp}"
+    bad_java=${TARGET}/batch-one-bad.java
+    iconv -f ASCII -t UTF-16 "${bad_temp}" > "${bad_java}"
+    printf '%s\n' "${bad_java}" > "${candidates}"
+    "${LOCAL}/help/parallel.sh" --python-batch 500 \
+        "${LOCAL}/filters/delete-wrong-encoding.py" "${list}" "${candidates}"
+    test -e "${list}"
+    test ! -e "${bad_java}"
+    grep -F "${bad_java}" "${list}"
+} > "${stdout}" 2>&1
+echo "👍🏻 Python batch mode deletes a single badly encoded file"
