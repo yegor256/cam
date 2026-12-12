@@ -15,19 +15,13 @@ fi
 mkdir -p "$(dirname "${list}")"
 touch "${list}"
 
-jobs=${temp}/jobs/delete-unparsable.txt
-rm -rf "${jobs}"
-mkdir -p "$(dirname "${jobs}")"
-touch "${jobs}"
-
 candidates=${temp}/files-to-parse.txt
 mkdir -p "$(dirname "${candidates}")"
 find "${home}" -type f -name '*.java' -print > "${candidates}"
 py=${LOCAL}/filters/delete-unparsable.py
-while IFS= read -r f; do
-    printf "python3 %s %s %s\n" "${py@Q}" "${f@Q}" "${list@Q}" >> "${jobs}"
-done < "${candidates}"
-"${LOCAL}/help/parallel.sh" "${jobs}"
+if [ -s "${candidates}" ]; then
+    "${LOCAL}/help/parallel.sh" --python-batch 500 "${py}" "${list}" "${candidates}"
+fi
 wait
 
 total=$(wc -l < "${candidates}" | xargs)
