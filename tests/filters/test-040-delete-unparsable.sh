@@ -32,9 +32,5 @@ echo "👍🏻 An unparsable Java file was deleted"
     if ! "${LOCAL}/filters/delete-unparsable.py" "${java}" > "${temp}/message"; then
         grep "Usage: python delete-unparsable.py <path to the .java file> <output file with .java files>" "${temp}/message"
     fi
-
-    if ! "${LOCAL}/filters/delete-unparsable.py" "${java}" "${temp}/stdout" "${temp}/stdout" > "${temp}/message"; then
-        grep "Usage: python delete-unparsable.py <path to the .java file> <output file with .java files>" "${temp}/message"
-    fi
 } > "${stdout}" 2>&1
 echo "👍🏻 Usage works correctly"

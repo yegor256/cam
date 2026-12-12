@@ -42,3 +42,17 @@ if grep -q 'file handles' "${TARGET}/parallel-low-limit.stderr"; then
     exit 1
 fi
 echo "👍🏻 Raised the inherited open-file soft limit"
+
+{
+    candidates=${TARGET}/python-batch-candidates.txt
+    list=${TARGET}/python-batch-list.txt
+    : > "${list}"
+    ok_java=${TARGET}/batch-ok.java
+    echo "class BatchOk {}" > "${ok_java}"
+    printf '%s\n' "${ok_java}" > "${candidates}"
+    "${LOCAL}/help/parallel.sh" --python-batch 500 \
+        "${LOCAL}/filters/delete-wrong-encoding.py" "${list}" "${candidates}"
+    test -e "${ok_java}"
+    test ! -s "${list}"
+} > "${stdout}" 2>&1
+echo "👍🏻 Python batch mode processes candidate files"
