@@ -25,6 +25,21 @@ stdout=$2
 echo "👍🏻 An unparsable Java file was deleted"
 
 {
+    home=${temp}/one-home
+    work=${temp}/one-temp
+    java="${home}/Only.java"
+    mkdir -p "${home}"
+    echo "--- not java syntax at all ---" > "${java}"
+    msg=$("${LOCAL}/filters/040-delete-unparsable.sh" "${home}" "${work}")
+    echo "${msg}"
+    echo "${msg}" | grep "1 files out of 1 with an unparsable Java syntax were deleted"
+    test ! -e "${java}"
+    test -e "${work}/filter-lists/unparsable-files.txt"
+    test "$(wc -l < "${work}/filter-lists/unparsable-files.txt" | xargs)" = 1
+} > "${stdout}" 2>&1
+echo "👍🏻 A single unparsable Java file was deleted"
+
+{
     if ! "${LOCAL}/filters/delete-unparsable.py" > "${temp}/message"; then
         grep "Usage: python delete-unparsable.py <path to the .java file> <output file with .java files>" "${temp}/message"
     fi
