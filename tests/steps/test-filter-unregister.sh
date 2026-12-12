@@ -6,22 +6,13 @@ set -e -o pipefail
 stdout=$2
 
 {
-    python3 -c "
-from pathlib import Path
-lines = Path('${LOCAL}/Makefile').read_text().splitlines()
-start = next(i for i, line in enumerate(lines) if line.startswith('filter:'))
-recipe = []
-for line in lines[start + 1:]:
-    if not line.strip() or line.lstrip().startswith('#'):
-        continue
-    if not line.startswith('\t'):
-        break
-    if 'step,filter' in line:
-        recipe.append('filter')
-    if 'step,unregister' in line:
-        recipe.append('unregister')
-assert recipe == ['filter', 'unregister'], recipe
-"
+    filter_line=$(grep -n '^filter:' "${LOCAL}/Makefile" | cut -d: -f1 | head -1)
+    ordered=$(tail -n +"$((filter_line + 1))" "${LOCAL}/Makefile" | awk '
+    /^[^\t#]/ && /:/ { exit }
+    /step,filter/ { print "filter" }
+    /step,unregister/ { print "unregister" }
+  ')
+    test "$(echo "${ordered}" | xargs)" = "filter unregister"
 
     echo -e 'repo,branch\nfiltered/away,master\nkept/here,master\n' > "${TARGET}/repositories.csv"
     rm -rf "${TARGET}/github"
