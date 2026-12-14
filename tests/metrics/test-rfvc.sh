@@ -117,3 +117,27 @@ echo "👍🏻 Correctly calculated Relative File Volatility by Commits"
     diff "${TARGET}/memo-again.txt" "${direct}"
 } > "${stdout}" 2>&1
 echo "👍🏻 RFVC is the same with and without the memo in \${TARGET}/temp/rfvc"
+
+{
+    cd "${temp}"
+    rm -rf ./*
+    rel_target="./dataset"
+    rel_repo="${rel_target}/github/foo/bar"
+    mkdir -p "${rel_repo}/src"
+    cd "${rel_repo}"
+    git init --quiet .
+    git config user.email 'foo@example.com'
+    git config user.name 'Foo'
+    git config commit.gpgsign false
+    for i in 1 2 3; do
+        printf "class Foo%s {\n}\n" "${i}" > "src/Foo${i}.java"
+        git add .
+        git commit --no-verify --quiet -m "commit ${i}"
+    done
+    cd "${temp}"
+    rfvc_out="${temp}/rfvc-relative.txt"
+    touch "${rfvc_out}"
+    env TARGET="${rel_target}" "${LOCAL}/metrics/rfvc.sh" "${rel_repo}/src/Foo1.java" "${rfvc_out}"
+    grep "^RFVC " "${rfvc_out}"
+} > "${stdout}" 2>&1
+echo "👍🏻 RFVC works with a relative file path from another working directory"

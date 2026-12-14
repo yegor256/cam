@@ -76,3 +76,27 @@ echo "👍🏻 Correctly calculated relative file volatility by hits"
     diff "${TARGET}/memo-again.txt" "${direct}"
 } > "${stdout}" 2>&1
 echo "👍🏻 RFVH is the same with and without the memo in \${TARGET}/temp/rfvh"
+
+{
+    cd "${temp}"
+    rm -rf ./*
+    rel_target="./dataset"
+    rel_repo="${rel_target}/github/foo/bar"
+    mkdir -p "${rel_repo}/src"
+    cd "${rel_repo}"
+    git init --quiet .
+    git config user.email 'foo@example.com'
+    git config user.name 'Foo'
+    git config commit.gpgsign false
+    for i in 1 2 3; do
+        printf "class Foo%s {\n}\n" "${i}" > "src/Foo${i}.java"
+        git add .
+        git commit --no-verify --quiet -m "commit ${i}"
+    done
+    cd "${temp}"
+    rfvh_out="${temp}/rfvh-relative.txt"
+    touch "${rfvh_out}"
+    env TARGET="${rel_target}" "${LOCAL}/metrics/rfvh.sh" "${rel_repo}/src/Foo1.java" "${rfvh_out}"
+    grep "^RFVH " "${rfvh_out}"
+} > "${stdout}" 2>&1
+echo "👍🏻 RFVH works with a relative file path from another working directory"
