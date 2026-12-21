@@ -11,6 +11,7 @@ require 'fileutils'
 require 'slop'
 require 'octokit'
 require 'date'
+require 'securerandom'
 
 opts = Slop.parse do |o|
   o.string '--token', 'GitHub access token', default: ''
@@ -48,7 +49,7 @@ found = {}
 def mock_array(size, licenses)
   Array.new(size) do
     {
-      full_name: "foo/#{Random.hex(5)}",
+      full_name: "foo/#{SecureRandom.hex(5)}",
       created_at: Time.now,
       description: "\"Quoted\" name, with commas\nand a newline",
       license: { key: licenses.sample(1)[0] }
