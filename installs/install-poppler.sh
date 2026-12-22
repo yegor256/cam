@@ -20,9 +20,9 @@ cd poppler-data-0.4.12
 make install
 cd ..
 
-wget --quiet https://poppler.freedesktop.org/poppler-26.11.0.tar.xz
-tar -xf poppler-26.11.0.tar.xz
-cd poppler-26.11.0
+wget --quiet https://poppler.freedesktop.org/poppler-26.12.0.tar.xz
+tar -xf poppler-26.12.0.tar.xz
+cd poppler-26.12.0
 mkdir build
 cd build
 # Build the command-line tools without optional API and signing dependencies.
