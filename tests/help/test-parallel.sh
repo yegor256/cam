@@ -75,3 +75,23 @@ echo "👍🏻 Python batch mode keeps a single valid file"
     grep -F "${bad_java}" "${list}"
 } > "${stdout}" 2>&1
 echo "👍🏻 Python batch mode deletes a single badly encoded file"
+
+{
+    spaced_script_dir="${TARGET}/script dir with spaces"
+    spaced_list_dir="${TARGET}/list dir with spaces"
+    mkdir -p "${spaced_script_dir}" "${spaced_list_dir}"
+    cp "${LOCAL}/filters/delete-wrong-encoding.py" "${spaced_script_dir}/delete-wrong-encoding.py"
+    candidates="${spaced_list_dir}/candidates.txt"
+    list="${spaced_list_dir}/deleted list.txt"
+    : > "${list}"
+    bad_temp="${spaced_list_dir}/spaced bad.java.temp"
+    echo "interface Spaced {}" > "${bad_temp}"
+    bad_java="${spaced_list_dir}/spaced bad.java"
+    iconv -f ASCII -t UTF-16 "${bad_temp}" > "${bad_java}"
+    printf '%s\n' "${bad_java}" > "${candidates}"
+    "${LOCAL}/help/parallel.sh" --python-batch 500 \
+        "${spaced_script_dir}/delete-wrong-encoding.py" "${list}" "${candidates}"
+    test ! -e "${bad_java}"
+    grep -F "${bad_java}" "${list}"
+} > "${stdout}" 2>&1
+echo "👍🏻 Python batch mode preserves spaces in script, list, and candidate paths"

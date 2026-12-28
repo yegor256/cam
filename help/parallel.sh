@@ -38,7 +38,7 @@ if [ "${1}" = "--python-batch" ]; then
   parallel_prepare 1
   joblog="${candidates}.parallel.log"
   parallel_args
-  parallel "${PARALLEL_ARGS[@]}" --xargs -n "${batch}" \
+  parallel "${PARALLEL_ARGS[@]}" --quote --xargs -n "${batch}" \
     python3 "${py}" -- "${list}" :::: "${candidates}"
   exit 0
 fi
