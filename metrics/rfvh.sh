@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -e -o pipefail
 
-java=$1
+java=$(realpath "$1")
 output=$(realpath "$2")
 
 cd "$(dirname "${java}")"
