@@ -115,6 +115,7 @@ jpeek: $(TARGET)/repositories.csv $(TARGET)/github
 # Apply filters to all found repositories at once.
 filter: $(TARGET)/github $(TARGET)/temp
 	$(call step,filter)
+	$(call step,unregister)
 
 # Calculate metrics for each file.
 measure: $(TARGET)/github $(TARGET)/temp $(TARGET)/measurements
