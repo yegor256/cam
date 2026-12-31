@@ -50,6 +50,7 @@ EOT
     test "$(cat "${temp}/m1.LCOM")" = "0.000"
     test "$(cat "${temp}/m1.RAF")" = "0.000"
     test "$(cat "${temp}/m1.NULLs")" = "0.000"
+    test "$(cat "${temp}/m1.NoTC")" = "0.000"
     set +x
 } > "${stdout}" 2>&1
 echo "👍🏻 Single file measured correctly"
