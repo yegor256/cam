@@ -160,7 +160,7 @@ def attrs(tlist: list[tuple[Any, javalang.tree.ClassDeclaration]]) -> int:
     for path, node in fields:
         del path
         if 'static' not in node.modifiers:
-            found += 1
+            found += len(node.declarators)
     return found
 
 
@@ -174,7 +174,7 @@ def sattrs(tlist: list[tuple[Any, javalang.tree.ClassDeclaration]]) -> int:
     for path, node in fields:
         del path
         if 'static' in node.modifiers:
-            found += 1
+            found += len(node.declarators)
     return found
 
 
