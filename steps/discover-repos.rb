@@ -68,6 +68,7 @@ end
 
 def process_year(year, github, context)
   query = build_query(year, context[:opts])
+  context[:queries] << query
   puts "Querying for repositories created in #{year}..."
   loop_through_pages(query, github, context)
   puts "Completed querying for year #{year}. Found #{context[:found].count} repositories so far."
@@ -158,7 +159,7 @@ end
 
 current_year = opts[:start_year]
 years = (2008..current_year).to_a.reverse
-final_query = ''
+queries = []
 
 puts 'Not searching GitHub API, using mock repos' if opts[:dry]
 years.each do |year|
@@ -167,6 +168,7 @@ years.each do |year|
     found: found,
     opts: opts,
     licenses: licenses,
+    queries: queries,
     size: size
   }
   process_year(year, github, context)
@@ -189,11 +191,11 @@ File.write(
     'and',
     "\\item At least #{opts['min-size']} Kb size of Git repo.",
     '\end{enumerate}',
-    'The exact query string for',
+    'The exact query strings for',
     ' GitHub API\footnote{\url{https://docs.github.com/en/rest}}',
-    ' was the following:',
+    ' were the following:',
     '\begin{ffcode}',
-    final_query.gsub(' ', "\n"),
+    queries.map { |query| query.gsub(' ', "\n") }.join("\n\n"),
     '\end{ffcode}'
   ].join("\n")
 )

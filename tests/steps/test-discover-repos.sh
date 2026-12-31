@@ -34,3 +34,37 @@ echo "👍🏻 Small repositories discovery test is succeed"
     test "$(head -1 "${csv}" | tr "," "\n" | wc -l | xargs)" = '9'
 } > "${stdout}" 2>&1
 echo "👍🏻 Medium repositories discovery test is succeed"
+
+{
+    msg=$("${LOCAL}/steps/discover-repos.rb" --dry --pause=0 --total=1 --page-size=1 --start-year=2025 --min-stars=400 --max-stars=10000 "--csv=${csv}" "--tex=${tex}")
+    echo "${msg}"
+    python3 - "${tex}" <<'PY'
+from pathlib import Path
+import sys
+block = Path(sys.argv[1]).read_text().split(r'\begin{ffcode}')[1].split(r'\end{ffcode}')[0].strip()
+assert block == '\n'.join([
+    'stars:400..10000', 'size:>=100', 'language:java', 'created:2025-01-01..2025-12-31',
+    'is:public', 'mirror:false', 'archived:false', 'template:false', 'NOT', 'android'
+]), block
+PY
+} > "${stdout}" 2>&1
+echo "👍🏻 Report records every search criterion"
+
+{
+    queries=${TARGET}/queries.txt
+    rm -f "${queries}"
+    msg=$(CAM_QUERY_LOG="${queries}" RUBYOPT="-r${LOCAL}/tests/steps/discover_repos_search.rb" "${LOCAL}/steps/discover-repos.rb" --pause=0 --total=2 --page-size=1 --start-year=2025 "--csv=${csv}" "--tex=${tex}")
+    echo "${msg}"
+    python3 - "${tex}" "${queries}" <<'PY'
+from pathlib import Path
+import sys
+queries = Path(sys.argv[2]).read_text().splitlines()
+assert len(queries) == 3 and queries[0] == queries[1] and queries[0] != queries[2], queries
+assert 'created:2025-01-01..2025-12-31' in queries[0], queries
+assert 'created:2024-01-01..2024-12-31' in queries[2], queries
+block = Path(sys.argv[1]).read_text().split(r'\begin{ffcode}')[1].split(r'\end{ffcode}')[0].strip()
+assert block == '\n\n'.join(query.replace(' ', '\n') for query in dict.fromkeys(queries)), block
+PY
+    test "$(wc -l < "${csv}" | xargs)" = '3'
+} > "${stdout}" 2>&1
+echo "👍🏻 Report records each queried year once, in search order"
