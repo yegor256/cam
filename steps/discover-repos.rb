@@ -200,7 +200,9 @@ File.write(
 
 path = File.expand_path(opts[:csv])
 FileUtils.mkdir_p(File.dirname(path))
-lines = [found.first[1].keys.join(',')] + found.values.map { |m| m.values.join(',') }
+columns = %i[full_name default_branch created_at open_issues_count description topics stars forks size]
+lines = [columns.join(',')]
+found.each_value { |repo| lines << repo.values_at(*columns).join(',') }
 lines << ''
 File.write(path, lines.join("\n"))
 puts "The list of #{found.count} repos saved into #{path}"

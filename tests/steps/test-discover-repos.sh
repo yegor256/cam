@@ -23,6 +23,15 @@ tex=${TARGET}/foo.tex
 echo "👍🏻 Small repositories discovery test is succeed"
 
 {
+    rm -f "${csv}" "${tex}"
+    "${LOCAL}/steps/discover-repos.rb" --dry --total=0 "--csv=${csv}" "--tex=${tex}"
+    test -s "${tex}"
+    test "$(wc -l < "${csv}" | xargs)" = '1'
+    grep -Fx 'full_name,default_branch,created_at,open_issues_count,description,topics,stars,forks,size' "${csv}"
+} > "${stdout}" 2>&1
+echo "👍🏻 Empty repository discovery test passed"
+
+{
     rm -f "${csv}"
     msg=$("${LOCAL}/steps/discover-repos.rb" --dry --pause=0 --total=35 --page-size=30 --min-stars=100 --max-stars=1000 "--csv=${csv}"  "--tex=${tex}")
     echo "${msg}"
