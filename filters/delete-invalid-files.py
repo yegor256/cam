@@ -4,16 +4,16 @@
 
 import sys
 import os
-from typing import Final
 import javalang
 
-if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        print("Usage: python delete-invalid-files.py <path to the .java file> <output file with .java files>")
-        sys.exit(1)
+USAGE = (
+    "Usage: python delete-invalid-files.py <path to the .java file> "
+    "<output file with .java files>"
+)
 
-    java: Final[str] = sys.argv[1]
-    lst: Final[str] = sys.argv[2]
+
+def delete_if_invalid(java: str, lst: str) -> None:
+    """Delete the Java file when it does not contain exactly one type."""
     try:
         with open(java, encoding='utf-8') as f:
             # pylint: disable=no-member
@@ -24,3 +24,18 @@ if __name__ == '__main__':
                     others.write(java + "\n")
     except Exception:
         pass
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 3:
+        print(USAGE)
+        sys.exit(1)
+
+    if len(sys.argv) >= 4 and sys.argv[1] == '--':
+        for arg in sys.argv[3:]:
+            delete_if_invalid(arg, sys.argv[2])
+    elif len(sys.argv) == 3:
+        delete_if_invalid(sys.argv[1], sys.argv[2])
+    else:
+        print(USAGE)
+        sys.exit(1)
